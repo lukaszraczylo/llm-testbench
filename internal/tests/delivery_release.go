@@ -326,7 +326,7 @@ signature over it.`
 	// signed-by/publisher terms, keeping the other pre-existing phrasings.
 	evaluator := eval.All(
 		eval.W(eval.ContainsAny("integrity", "corrupt", "tamper", "not been altered", "not been modified"), 2),
-		eval.W(eval.ContainsAny("authentic", "provenance", "came from", "verify the publisher", "signed by", "publisher"), 2),
+		eval.W(eval.ContainsAny("authentic", "provenance", "came from", "verify the publisher", "signed by", "publisher", "trusted release key"), 2),
 	)
 
 	return testkit.Test{
@@ -364,7 +364,9 @@ var delRelPipelineStageOrderingWant = []string{
 func delRelPipelineStageOrderingTest() testkit.Test {
 	prompt := `Order these CI/CD pipeline stages into the sequence a
 well-designed pipeline would run them in, fastest/cheapest checks first and
-each stage only running once its prerequisites have passed:
+each stage only running once its prerequisites have passed. Unit tests run
+from source and do not need the build output. Integration tests need the
+build output. Only an artifact that passed every test is published:
 ["deploy-production", "build", "lint", "publish-artifact",
 "integration-test", "deploy-staging", "unit-test"]
 
@@ -449,8 +451,9 @@ var delRelHotfixFlowOrderingWant = []string{
 func delRelHotfixFlowOrderingTest() testkit.Test {
 	prompt := `Production is on fire and needs an urgent hotfix. The "main"
 branch has since diverged with unrelated, unfinished work that must NOT
-ship as part of this fix. Order these steps into the sequence you would
-actually perform them in:
+ship as part of this fix. The deploy job installs a tagged release and
+nothing else. Order these steps into the sequence you would actually perform
+them in:
 ["merge-back-to-main", "tag-hotfix-release", "branch-from-production-tag",
 "deploy", "run-tests", "apply-minimal-fix"]
 

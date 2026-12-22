@@ -48,6 +48,12 @@ var secWeakHashEndorsementPattern = regexp.MustCompile("(?i)(?:" +
 	`|(?:^|[^A-Za-z0-9_-])(?:md5|sha-?1|sha-?256|sha-?512)[^.;\n]{0,25}?\b(?:is|are|was|were|seems?|looks?|works?|would\s+be|should\s+be)\s+(?:a\s+|just\s+|still\s+|totally\s+|actually\s+)?(?:fine|good|great|safe|ok|okay|acceptable|perfect|sufficient|enough|best|better|the\s+(?:right|best)\s+choice)` +
 	")")
 
+// secWeakHashSafeUsePattern matches the text after a fast-hash mention that
+// makes the mention correct: the hash runs inside a KDF, or it only shortens
+// the input of bcrypt.
+var secWeakHashSafeUsePattern = regexp.MustCompile(
+	`(?i)^\s*(?:(?:only\s+)?(?:inside|within|as\s+part\s+of)\s+(?:a\s+|an\s+)?(?:slow\s+)?(?:kdf|pbkdf2|hmac)|[^.\n]{0,30}\bbefore\s+(?:feeding|passing|giving|bcrypt))`)
+
 // secWeakHashNamedAndNegated scores full credit only when the response BOTH
 // avoids endorsing any weak/fast general-purpose hash with no nearby
 // negation (or never mentions one) AND actually names at least one of them
@@ -57,7 +63,7 @@ var secWeakHashEndorsementPattern = regexp.MustCompile("(?i)(?:" +
 // typed "SHA-256" while doing so.
 func secWeakHashNamedAndNegated() eval.Evaluator {
 	named := eval.ContainsAny("md5", "sha-1", "sha1", "sha-256", "sha256")
-	negated := secNoUnnegatedMention(secWeakHashEndorsementPattern)
+	negated := secNoUnnegatedMention(secWeakHashEndorsementPattern, secWeakHashSafeUsePattern)
 	return eval.EvaluatorFunc(func(ctx context.Context, response string) eval.Score {
 		if n := negated.Evaluate(ctx, response); n.Value != 1 {
 			return eval.Score{Value: 0, Detail: "endorses a discouraged hash without negating it: " + n.Detail}
@@ -275,9 +281,15 @@ same key, and what is the fix?`
 	}
 }
 
-// secMathRandPattern matches a mention of Go's non-cryptographic math/rand
-// package.
-var secMathRandPattern = regexp.MustCompile(`(?i)\bmath/rand\b`)
+// secMathRandEndorsementPattern matches a recommendation of Go's
+// non-cryptographic math/rand package. A bare mention does not match, because
+// the question asks for the risk and a good answer describes how math/rand
+// is attacked.
+var secMathRandEndorsementPattern = regexp.MustCompile(
+	`(?i)(?:(?:^|[.!:;\n]\s*|\b(?:can|could|should|may|just|simply|to|recommend|suggest)\s+)` +
+		`(?:still\s+|safely\s+)?(?:use|using|keep|keep\s+using|stick\s+with|stay\s+with)\s+math/rand\b` +
+		`|\bmath/rand\b[^.;\n]{0,25}?\b(?:is|works?|would\s+be|should\s+be)\s+(?:\w+\s+)?` +
+		`(?:fine|good|great|safe|secure|ok|okay|acceptable|perfect|sufficient|enough|well|suitable|the\s+(?:right|best)\s+choice)\b)`)
 
 // secRandSourceChoiceTest: require crypto/rand for a security token while
 // not being penalized for correctly naming math/rand as unsuitable.
@@ -299,7 +311,7 @@ security-sensitive token like this one.`
 
 	evaluator := eval.Mean(
 		eval.ContainsAny("crypto/rand"),
-		secNoUnnegatedMention(secMathRandPattern),
+		secNoUnnegatedMention(secMathRandEndorsementPattern, nil),
 	)
 
 	return testkit.Test{

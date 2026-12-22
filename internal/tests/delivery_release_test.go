@@ -238,6 +238,11 @@ func TestDelRelChecksumsSigningPurposeTest_Eval(t *testing.T) {
 			want:     1,
 		},
 		{
+			name:     "correct: names the trusted release key",
+			response: "The checksums file catches corruption. The signature verifies that the checksums file was produced by the trusted release key.",
+			want:     1,
+		},
+		{
 			name:     "correct: alternate integrity + provenance phrasing",
 			response: "Checksums detect if the download was tampered with or truncated. The signature adds provenance: it ties the checksums back to a trusted identity.",
 			want:     1,

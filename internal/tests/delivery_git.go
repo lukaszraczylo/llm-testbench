@@ -289,7 +289,7 @@ with only the hook name.`
 // work to garbage collection.
 // delGitDetachedHeadRecoveryWant lists every accepted git-subcommand-array
 // answer for delGitDetachedHeadRecoveryTest (D6): the two-step "branch" then
-// "checkout" sequence from the ground truth above, or either of the two
+// "checkout" (or "switch") sequence from the ground truth above, or either of the two
 // single, atomic commands that create the branch and switch onto it in one
 // step - "git checkout -b <name>" (named here by its subcommand alone,
 // "checkout") or the newer "git switch -c <name>" ("switch"). Both
@@ -297,6 +297,7 @@ with only the hook name.`
 // unprotected, still-detached state between two separate commands.
 var delGitDetachedHeadRecoveryWant = [][]string{
 	{"branch", "checkout"},
+	{"branch", "switch"},
 	{"checkout"},
 	{"switch"},
 }

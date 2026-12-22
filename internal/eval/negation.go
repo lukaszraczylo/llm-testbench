@@ -25,7 +25,7 @@ const negationCueAlternation = `don'?t|do not|never|avoid|not|cannot|can'?t|with
 	// adjectival cue at all - "a bare --force will silently overwrite their
 	// work", "math/rand is a deterministic PRNG that relies on a seed"
 	// (observed as all-model false positives in the 2026-08-30 3-model run).
-	`overwrit\w*|clobber\w*|silently|discard\w*|deterministic|seeded|guessable|reproducible|` +
+	`overwrit\w*|clobber\w*|silently|discard\w*|deterministic|guessable|reproducible|` +
 	`lose|loses|losing|lost|` +
 	// Modal harm phrases: "a bare --force will replace the remote branch",
 	// "would replace ... your rewritten history". The modal keeps these

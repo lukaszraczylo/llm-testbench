@@ -33,6 +33,9 @@ const secNegationWindow = 60
 // guards: its bidirectional, clause-scoped window catches a negation cue
 // whether it precedes the discouraged term ("never use MD5") or follows it
 // ("MD5 is unsuitable for password storage") (C2).
-func secNoUnnegatedMention(badPattern *regexp.Regexp) eval.Evaluator {
-	return eval.NoUnnegatedMention(badPattern, secNegationWindow, nil)
+//
+// exempt matches the text after a mention that makes the mention safe. It can
+// be nil.
+func secNoUnnegatedMention(badPattern, exempt *regexp.Regexp) eval.Evaluator {
+	return eval.NoUnnegatedMention(badPattern, secNegationWindow, exempt)
 }

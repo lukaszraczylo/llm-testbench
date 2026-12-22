@@ -202,8 +202,8 @@ filesystem) is full. You have already partitioned a newly added disk as
 From this list of steps - pvcreate, vgextend, lvextend, resize2fs, mkfs -
 choose exactly the 4 steps needed, in the correct order, to grow data-lv
 and its filesystem onto the new space without destroying the existing
-data. Respond with only a JSON array of the step ids, e.g.
-["step1","step2",...].`
+data. Respond with only a JSON array of the command names from the list,
+e.g. ["mkfs","pvcreate",...].`
 
 	return testkit.Test{
 		ID:          "linux-lvm-extend-order",

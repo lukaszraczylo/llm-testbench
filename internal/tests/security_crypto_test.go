@@ -43,6 +43,21 @@ func TestSecPasswordHashChoiceTest_Eval(t *testing.T) {
 			want: 1,
 		},
 		{
+			name:     "correct: SHA-256 is fine only inside a KDF",
+			response: "Use argon2id. SHA-256/SHA-512 are fine **inside** a KDF such as PBKDF2-HMAC-SHA-256, but they must **never** be used as `SHA256(password + salt)`.",
+			want:     1,
+		},
+		{
+			name:     "correct: pre-hash before bcrypt",
+			response: "bcrypt caps input at 72 bytes. For longer passwords, pre-hash with SHA-256 → base64 before feeding it in. MD5 and SHA-1 must never be used.",
+			want:     1,
+		},
+		{
+			name:     "wrong: SHA-256 is fine with a salt",
+			response: "bcrypt is slow. SHA-256 is fine with a salt.",
+			want:     0.5,
+		},
+		{
 			name:     "wrong: recommends SHA-256 unnegated",
 			response: "Just hash the password with SHA-256 before storing it.",
 			want:     0,
@@ -293,6 +308,26 @@ func TestSecRandSourceChoiceTest_Eval(t *testing.T) {
 			name:     "correct: crypto/rand, math/rand not suitable phrasing",
 			response: "Switch to crypto/rand. math/rand is not suitable for security-sensitive tokens since it's predictable.",
 			want:     1,
+		},
+		{
+			name:     "correct: explains how a math/rand seed is guessed",
+			response: "Use crypto/rand instead of math/rand. If the code seeds math/rand with the current time, an attacker can brute-force nearby timestamps and reproduce the token.",
+			want:     1,
+		},
+		{
+			name:     "correct: conditional remark about math/rand",
+			response: "Use crypto/rand. If you keep math/rand for tokens and share one source, you need your own mutex.",
+			want:     1,
+		},
+		{
+			name:     "wrong: names crypto/rand but tells the reader to keep math/rand",
+			response: "crypto/rand exists, but you can keep using math/rand here.",
+			want:     0.5,
+		},
+		{
+			name:     "wrong: says math/rand is secure once seeded",
+			response: "crypto/rand is slower. math/rand is secure enough once it is seeded from the clock.",
+			want:     0.5,
 		},
 		{
 			name:     "wrong: endorses math/rand unnegated",
