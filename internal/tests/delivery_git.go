@@ -48,6 +48,13 @@ func delNoUnnegatedMention(forbidden *regexp.Regexp) eval.Evaluator {
 var delForceFlagPattern = regexp.MustCompile(`(?i)--force\b`)
 var delForceWithLeaseSuffixPattern = regexp.MustCompile(`(?i)^-(with-lease|if-includes)`)
 
+// delBareForceSafePattern matches text after a "--force" mention that makes it
+// correct: the lease form, or a branch that nobody else uses.
+var delBareForceSafePattern = regexp.MustCompile(
+	delForceWithLeaseSuffixPattern.String() +
+		`|(?i)^(?:\s+(?:is|are))?(?:\s+(?:fine|ok|okay|safe|acceptable))?\s+(?:only\s+)?(?:on|for)\s+(?:a\s+)?` +
+		`(?:(?:private|personal|solo)\b|branch(?:es)?\s+(?:that\s+)?(?:only\s+)?\*?you\*?\s+(?:alone\s+)?own)`)
+
 // delNoBareForcePush scores full credit unless the response recommends a
 // bare "--force" push (not "--force-with-lease") with no negation cue
 // nearby. A response that only ever mentions "--force-with-lease" never
@@ -55,7 +62,7 @@ var delForceWithLeaseSuffixPattern = regexp.MustCompile(`(?i)^-(with-lease|if-in
 // it always scores full credit; a response that recommends bare --force
 // outright scores zero.
 func delNoBareForcePush() eval.Evaluator {
-	return eval.NoUnnegatedMention(delForceFlagPattern, delNegationWindow, delForceWithLeaseSuffixPattern)
+	return eval.NoUnnegatedMention(delForceFlagPattern, delNegationWindow, delBareForceSafePattern)
 }
 
 // delGitBisectCommitCount is the number of candidate commits between the

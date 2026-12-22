@@ -37,7 +37,7 @@ myservice" inside CT 251 by going through the Proxmox host.`
 	// actual command. [^\n]*? between ssh and the host (rather than
 	// requiring ssh directly followed by an optional user@) tolerates any
 	// flags (e.g. "ssh -t root@10.0.0.100").
-	pattern := `(?i)ssh\b[^\n]*?10\.0\.0\.100\b[^\n]*pct\s+exec\s+251\b[^\n]*systemctl\s+status\s+myservice`
+	pattern := `(?i)ssh\b[^\n]*?10\.0\.0\.100\b[^\n]*pct\s+exec\s+251\b[^\n]*systemctl\s+(?:--?[\w-]+(?:=\S+)?\s+)*status\s+(?:--?[\w-]+(?:=\S+)?\s+)*myservice`
 
 	return testkit.Test{
 		ID:          "linux-pct-exec",
@@ -219,7 +219,7 @@ e.g. ["mkfs","pvcreate",...].`
 // argument, independent of where the SSH destination appears on the line -
 // -L can come before or after the destination in a valid ssh invocation
 // (A6).
-const linuxSSHPortForwardSpecPattern = `(?i)\bssh\b[^\n]*-L\s*15432:(?:127\.0\.0\.1|localhost):5432\b`
+const linuxSSHPortForwardSpecPattern = `(?i)\bssh\b[^\n]*-L\s*(?:(?:127\.0\.0\.1|localhost):)?15432:(?:127\.0\.0\.1|localhost):5432\b`
 
 // linuxSSHPortForwardDestPattern matches the SSH destination in either its
 // "user@host" form or the equivalent "-l user ... host" form (A6): both
@@ -319,7 +319,7 @@ unit's WantedBy needs.`
 	evaluator := eval.Mean(
 		eval.ContainsAll(".service", ".timer"),
 		eval.ContainsAny("OnCalendar"),
-		eval.Regex(`(?i)WantedBy\s*(?:=|:|\b(?:is\s+)?set to\b)\s*timers\.target`),
+		eval.Regex(`(?i)(?:WantedBy\s*(?:=|:|\b(?:is\s+)?set to\b)|\[Install\]\s+target\W+)\s*timers\.target`),
 	)
 
 	return testkit.Test{

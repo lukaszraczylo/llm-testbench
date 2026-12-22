@@ -291,6 +291,11 @@ var secMathRandEndorsementPattern = regexp.MustCompile(
 		`|\bmath/rand\b[^.;\n]{0,25}?\b(?:is|works?|would\s+be|should\s+be)\s+(?:\w+\s+)?` +
 		`(?:fine|good|great|safe|secure|ok|okay|acceptable|perfect|sufficient|enough|well|suitable|the\s+(?:right|best)\s+choice)\b)`)
 
+// secMathRandSafeUsePattern matches the text after a math/rand mention that
+// limits it to work with no security need.
+var secMathRandSafeUsePattern = regexp.MustCompile(
+	`(?i)^\s+(?:only\s+)?(?:for|in|when)\s+(?:\w+\s+){0,2}(?:simulations?|shuffl\w+|tests?|testing|test\s+data|games?|jitter|sampling|non-(?:security|cryptographic)\w*)\b`)
+
 // secRandSourceChoiceTest: require crypto/rand for a security token while
 // not being penalized for correctly naming math/rand as unsuitable.
 //
@@ -311,7 +316,7 @@ security-sensitive token like this one.`
 
 	evaluator := eval.Mean(
 		eval.ContainsAny("crypto/rand"),
-		secNoUnnegatedMention(secMathRandEndorsementPattern, nil),
+		secNoUnnegatedMention(secMathRandEndorsementPattern, secMathRandSafeUsePattern),
 	)
 
 	return testkit.Test{

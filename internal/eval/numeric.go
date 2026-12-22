@@ -30,6 +30,9 @@ type Number interface {
 // a compound-word hyphen ("x86-64").
 var digitPattern = regexp.MustCompile(`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\.\d+|\d+`)
 
+// leadingAnswerPattern matches a line that is one plain number.
+var leadingAnswerPattern = regexp.MustCompile(`^-?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\.\d+|\d+)$`)
+
 // isWordByte reports whether b is a letter, digit, or underscore - the
 // standard regex \w character class - used to detect a digit run glued
 // directly to an identifier ("LP64", the "86"/"64" in "x86_64").
@@ -163,8 +166,21 @@ func findLastNumber(text string, allowCompound bool) (string, bool) {
 // this kind of trailing parenthetical breakdown should ask for the number
 // alone, with no explanation, rather than rely on this heuristic to find
 // it in prose.
+//
+// Before the tiers, a first non-empty line that holds only a number wins: a
+// model often gives "**8**" and then a derivation that ends in another number.
 func ExtractLastNumber[T Number](s string) (T, error) {
 	lines := strings.Split(s, "\n")
+	for _, line := range lines {
+		line = strings.Trim(line, " \t\r*`")
+		if line == "" {
+			continue
+		}
+		if leadingAnswerPattern.MatchString(line) {
+			return parseNumber[T](strings.ReplaceAll(line, ",", ""))
+		}
+		break
+	}
 	for i := len(lines) - 1; i >= 0; i-- {
 		line := strings.TrimSpace(lines[i])
 		if line == "" {

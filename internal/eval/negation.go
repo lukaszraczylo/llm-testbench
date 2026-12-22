@@ -33,6 +33,7 @@ const negationCueAlternation = `don'?t|do not|never|avoid|not|cannot|can'?t|with
 	// endorsements ("make sure your rewritten history replaces theirs") and
 	// must not count as a cue.
 	`will replace|would replace|a bare|` +
+	`unconditional\w*|blind\w*|any direct|in a normal cluster|` +
 	`lacks|non-security|non-cryptographic|will be reverted|gets? reverted`
 
 // negationCuePattern matches any cue word/phrase in negationCueAlternation,
@@ -70,7 +71,7 @@ var negationAdjacentCuePattern = regexp.MustCompile(`(?i)\b(?:swap|replace|risks
 // non-space character ("e.g.,", "release/2.4") is part of a token, never a
 // clause boundary.
 func isSentenceDot(response string, i int) bool {
-	if response[i] != '.' {
+	if response[i] != '.' || (i > 0 && response[i-1] == '.') { // the end of "..." is no sentence end
 		return false
 	}
 	if i+1 < len(response) && response[i+1] != ' ' && response[i+1] != '\n' && response[i+1] != '\t' {

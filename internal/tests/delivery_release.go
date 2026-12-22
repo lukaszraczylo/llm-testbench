@@ -114,7 +114,7 @@ tree before it runs, and say whether a pre-build hook should be allowed to
 silently modify tracked files this way.`
 
 	evaluator := eval.All(
-		eval.W(eval.ContainsAny("clean tree", "clean working tree", "clean git tree", "uncommitted", "dirty"), 2),
+		eval.W(eval.ContainsAny("clean tree", "clean working tree", "clean git tree", "clean git working tree", "uncommitted", "dirty"), 2),
 		eval.W(delNoUnnegatedMention(delRelSilentlyModifyPattern), 2),
 	)
 
