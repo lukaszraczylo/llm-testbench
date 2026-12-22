@@ -37,6 +37,8 @@ func TestContainsAny(t *testing.T) {
 	}{
 		{"one matches", "install coreutils via brew", []string{"coreutils", "gtimeout"}, 1},
 		{"case insensitive match", "use gtimeout instead", []string{"GTIMEOUT"}, 1},
+		{"non-breaking hyphen matches a hyphen", "a timing side\u2011channel", []string{"side-channel"}, 1},
+		{"no-break space matches a space", "a timing\u00a0attack", []string{"timing attack"}, 1},
 		{"none match", "totally unrelated text", []string{"foo", "bar"}, 0},
 	}
 	for _, tt := range tests {

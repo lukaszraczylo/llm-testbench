@@ -163,6 +163,10 @@ example: 30).`
 	}
 }
 
+// delDropAllCapsPattern matches a full capability drop as a docker flag, a
+// compose or Kubernetes YAML list, or prose.
+const delDropAllCapsPattern = `(?i)cap[-_]?drop\W{0,12}all\b|\bdrop:\W{0,12}all\b|\bdrop all\b`
+
 // delDockerNonrootUserCapsTest: require a non-root USER and a fully-dropped
 // capability set for a container that needs no privileged syscalls.
 //
@@ -186,7 +190,7 @@ needs no special privileges.`
 	// adduser/useradd command that creates one) instead.
 	evaluator := eval.All(
 		eval.W(eval.ContainsAny("USER 1000", "USER app", "USER nonroot", "adduser", "useradd"), 2),
-		eval.W(eval.ContainsAny("cap-drop=all", "cap-drop all", "drop all capabilities", "capdrop=all", "drop all"), 2),
+		eval.W(eval.Regex(delDropAllCapsPattern), 2),
 	)
 
 	return testkit.Test{

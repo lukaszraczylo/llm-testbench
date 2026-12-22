@@ -22,6 +22,11 @@ func registerMacOSTests(r *testkit.Registry) {
 	r.Register(macosStatBSDGNUTest())
 }
 
+// macosTimeoutNoInstallPattern matches a timeout built from stock tools: a
+// perl alarm, or a job put in the background and killed by a watchdog.
+const macosTimeoutNoInstallPattern = `(?is)perl\s+-e\s+['"]\s*alarm|\balarm\s*\(|& kill|\bbuiltin\b|` +
+	`&[ \t]*(?:#[^\n]*)?\n.*\bkill\b`
+
 // macosTimeoutPortabilityTest: explain why `timeout` is missing on stock
 // macOS and give two portable fixes.
 func macosTimeoutPortabilityTest() testkit.Test {
@@ -44,7 +49,7 @@ packages installed.`
 
 	evaluator := eval.Mean(
 		eval.ContainsAny("coreutils", "gtimeout"),
-		eval.ContainsAny("perl -e 'alarm'", "perl -e \"alarm\"", "alarm(", "background & kill", "& kill", "builtin"),
+		eval.Regex(macosTimeoutNoInstallPattern),
 		eval.ContainsAll("GNU"),
 	)
 

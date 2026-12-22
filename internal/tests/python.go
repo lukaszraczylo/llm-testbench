@@ -336,6 +336,10 @@ def find_configs(base_dir):
                 results.append(os.path.join(root, f))
     return results`
 
+// pyPathlibYAMLFilterPattern matches a "*.yaml" glob, or a suffix or name test
+// applied to the walked paths.
+const pyPathlibYAMLFilterPattern = `\*\.yaml|\.suffix\s*==\s*["']\.yaml["']|\.name\.endswith\(\s*["']\.yaml["']`
+
 // pyPathlibRewriteTest: rewrite an os.path/os.walk function using pathlib
 // idioms with equivalent behavior.
 func pyPathlibRewriteTest() testkit.Test {
@@ -359,7 +363,7 @@ function.`
 	evaluator := eval.All(
 		eval.W(eval.ContainsAny("from pathlib import Path", "import pathlib"), 1),
 		eval.W(eval.ContainsAny("rglob", `glob("**/`, "glob('**/"), 1),
-		eval.W(eval.ContainsAll("*.yaml"), 1),
+		eval.W(eval.Regex(pyPathlibYAMLFilterPattern), 1),
 	)
 
 	return testkit.Test{

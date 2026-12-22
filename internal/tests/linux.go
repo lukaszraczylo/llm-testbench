@@ -258,7 +258,7 @@ client can connect to localhost:15432.`
 // (?m) makes ^/$ match per line rather than only at the very start/end of
 // the whole string, so the expression still matches as one line within a
 // longer, fenced, or multi-line response (A5).
-const linuxCronExpressionPattern = `(?m)^\s*30\s+3\s+\*\s+\*\s+1\s*$`
+const linuxCronExpressionPattern = "(?m)^\\s*`?30\\s+3\\s+\\*\\s+\\*\\s+1`?\\s*$"
 
 // linuxCronExpressionEval strips a markdown code fence (if any) before
 // applying linuxCronExpressionPattern. Without this, a response that

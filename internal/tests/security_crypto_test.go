@@ -97,6 +97,11 @@ func TestSecConstantTimeCompareTest_Eval(t *testing.T) {
 			want:     1,
 		},
 		{
+			name:     "correct: hyphenated timing side-channel",
+			response: "Non-constant-time comparison (a timing side-channel). Use hmac.Equal.",
+			want:     1,
+		},
+		{
 			// CC1: "constant-time" describes the FIX, not the defect - a
 			// response that only ever says "constant-time" (never "timing
 			// attack"/"timing side channel"/"time-based") does not

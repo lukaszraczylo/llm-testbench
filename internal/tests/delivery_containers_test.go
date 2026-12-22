@@ -161,6 +161,16 @@ func TestDelDockerNonrootUserCapsTest_Eval(t *testing.T) {
 			want:     1,
 		},
 		{
+			name:     "correct: USER + compose cap_drop list",
+			response: "Set `USER 1000`.\n```yaml\ncap_drop:\n  - ALL\n```",
+			want:     1,
+		},
+		{
+			name:     "correct: USER + Kubernetes capabilities drop",
+			response: "Set `USER 1000`.\n```yaml\ncapabilities:\n  drop: [\"ALL\"]\n```",
+			want:     1,
+		},
+		{
 			name:     "correct: USER + cap-drop all spaced form",
 			response: "Set USER app in the image, and pass --cap-drop all at runtime since no privileged syscalls are needed.",
 			want:     1,
@@ -369,13 +379,18 @@ func delDockerInspectLayerCount(t *testing.T, ref string) int {
 // comment alone: it builds delDockerLayerCountDockerfile (line numbers
 // stripped) with a dummy "app" binary, then diffs the built image's
 // RootFS.Layers count against the alpine:3.20 base image's own layer
-// count. Skips if docker is not installed or its daemon is unreachable.
+// count. Skips if docker or buildx is not installed, or the daemon is
+// unreachable.
 func TestDelDockerLayerCountWant_GroundTruth(t *testing.T) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		t.Skip("docker not installed")
 	}
 	if err := exec.Command("docker", "info").Run(); err != nil {
 		t.Skip("docker daemon not reachable")
+	}
+	// The CLI builds with BuildKit by default and refuses without buildx.
+	if err := exec.Command("docker", "buildx", "version").Run(); err != nil {
+		t.Skip("docker buildx not available")
 	}
 
 	dir := t.TempDir()

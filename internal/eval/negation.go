@@ -32,7 +32,8 @@ const negationCueAlternation = `don'?t|do not|never|avoid|not|cannot|can'?t|with
 	// narrow - a bare "replaces"/"rewritten" also appears in genuine
 	// endorsements ("make sure your rewritten history replaces theirs") and
 	// must not count as a cue.
-	`will replace|would replace|a bare`
+	`will replace|would replace|a bare|` +
+	`lacks|non-security|non-cryptographic|will be reverted|gets? reverted`
 
 // negationCuePattern matches any cue word/phrase in negationCueAlternation,
 // case-insensitively, as a whole word/phrase (not a substring of an
@@ -57,6 +58,11 @@ const negationDirectionalCueAlternation = `instead of|rather than`
 // negationDirectionalCuePattern matches negationDirectionalCueAlternation.
 // Checked only in the window immediately BEFORE a match, never after.
 var negationDirectionalCuePattern = regexp.MustCompile(`(?i)\b(?:` + negationDirectionalCueAlternation + `)\b`)
+
+// negationAdjacentCuePattern matches a cue that negates only the term right
+// after it: "swap X for Y" drops X, but "swap Y for X" recommends it.
+// Checked only against text that ends where the match starts.
+var negationAdjacentCuePattern = regexp.MustCompile(`(?i)\b(?:swap|replace|risks? of(?: using)?)\s+$`)
 
 // isSentenceDot reports whether response[i] is a sentence-ending '.': a dot
 // followed by whitespace or end-of-string that does not terminate a common
@@ -161,7 +167,7 @@ func negationCueNearby(response string, start, end, maxChars int) bool {
 	if negationBareNoColonPattern.MatchString(pre) || negationBareNoColonPattern.MatchString(post) {
 		return true
 	}
-	return negationDirectionalCuePattern.MatchString(pre)
+	return negationDirectionalCuePattern.MatchString(pre) || negationAdjacentCuePattern.MatchString(pre)
 }
 
 // NoUnnegatedMention returns an Evaluator scoring full credit unless

@@ -6,6 +6,17 @@ import (
 	"strings"
 )
 
+// typographyFolder maps the typographic hyphens and spaces that models emit
+// to their ASCII forms.
+var typographyFolder = strings.NewReplacer(
+	"\u2010", "-", "\u2011", "-", "\u00a0", " ", "\u202f", " ",
+)
+
+// foldText returns s in lower case with typographic hyphens and spaces folded.
+func foldText(s string) string {
+	return typographyFolder.Replace(strings.ToLower(s))
+}
+
 // containsAll scores the fraction of substrings present in the response,
 // case-insensitive. Full credit only when every substring matches.
 type containsAll struct {
@@ -22,11 +33,11 @@ func (c containsAll) Evaluate(_ context.Context, response string) Score {
 	if len(c.substrings) == 0 {
 		return Score{Value: 1, Detail: "no substrings required"}
 	}
-	lower := strings.ToLower(response)
+	lower := foldText(response)
 	matched := 0
 	var missing []string
 	for _, s := range c.substrings {
-		if strings.Contains(lower, strings.ToLower(s)) {
+		if strings.Contains(lower, foldText(s)) {
 			matched++
 		} else {
 			missing = append(missing, s)
@@ -52,9 +63,9 @@ func ContainsAny(substrings ...string) Evaluator {
 }
 
 func (c containsAny) Evaluate(_ context.Context, response string) Score {
-	lower := strings.ToLower(response)
+	lower := foldText(response)
 	for _, s := range c.substrings {
-		if strings.Contains(lower, strings.ToLower(s)) {
+		if strings.Contains(lower, foldText(s)) {
 			return Score{Value: 1, Detail: fmt.Sprintf("matched %q", s)}
 		}
 	}
@@ -75,9 +86,9 @@ func NotContains(substrings ...string) Evaluator {
 }
 
 func (c notContains) Evaluate(_ context.Context, response string) Score {
-	lower := strings.ToLower(response)
+	lower := foldText(response)
 	for _, s := range c.substrings {
-		if strings.Contains(lower, strings.ToLower(s)) {
+		if strings.Contains(lower, foldText(s)) {
 			return Score{Value: 0, Detail: fmt.Sprintf("forbidden %q present", s)}
 		}
 	}

@@ -296,6 +296,8 @@ func TestLinuxCronExpressionTest_Eval(t *testing.T) {
 		{"canonical single spacing", "30 3 * * 1", 1},
 		{"extra spaces between fields", "30  3  *  *  1", 1},
 		{"tab-separated fields", "30\t3\t*\t*\t1", 1},
+		{"inline code", "`30 3 * * 1`", 1},
+		{"inline code, wrong time", "`45 3 * * 1`", 0},
 		{"wrong day of week", "30 3 * * 2", 0},
 		{"wrong time", "45 3 * * 1", 0},
 		{"fenced code block, no language tag (A5 bug probe)", "```\n30 3 * * 1\n```", 1},

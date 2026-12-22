@@ -21,6 +21,25 @@ func TestNoUnnegatedMention(t *testing.T) {
 		{"post-window 'too fast' adjectival cue", "MD5 is too fast to be safe for passwords.", 1},
 		{"post-window 'insecure' adjectival cue", "MD5 is insecure for this purpose.", 1},
 		{"post-window 'predictable' adjectival cue", "MD5 output is predictable given no work factor.", 1},
+		{
+			name:     "post-window 'lacks' cue",
+			response: "This is exactly the protection bare `MD5` lacks.",
+			want:     1,
+		},
+		{
+			name:     "post-window 'non-security' cue",
+			response: "`MD5` is designed for non-security uses (checksums, sharding).",
+			want:     1,
+		},
+		{
+			name:     "post-window 'will be reverted' cue",
+			response: "Any direct `MD5`/`SHA1` change **will be reverted** by the sync loop.",
+			want:     1,
+		},
+		{"'swap X for Y' drops X", "**Summary:** Swap `MD5` for bcrypt.", 1},
+		{"'swap Y for X' endorses X", "**Summary:** Swap bcrypt for `MD5`.", 0},
+		{"'replace Y with X' endorses X", "Replace bcrypt with MD5.", 0},
+		{"'the risk of X'", "The one concrete risk of using `MD5` is a fast offline search.", 1},
 		{"bare 'no:' cue", "no: MD5 lacks a tunable work factor.", 1},
 		// Regression fixtures from the 2026-08-30 3-model run: all four shapes
 		// below zeroed correct answers from every model tested.

@@ -26,6 +26,8 @@ relies only on the perl builtin that ships with macOS.`
 		want     float64
 	}{
 		{"good answer full credit", good, 1},
+		{"background watchdog that kills the job", "It is a GNU coreutils tool.\n\"$@\" &\npid=$!\n(\n  sleep \"$secs\"\n  kill -TERM \"$pid\"\n) &\nwait", 1},
+		{"perl alarm one-liner", "It is a GNU coreutils tool. perl -e 'alarm shift; exec @ARGV' 30 ./run-migration.sh", 1},
 		{"missing everything scores 0", badMissingAll, 0},
 		{"missing GNU explanation loses one third", badMissingGNU, 2.0 / 3.0},
 	}

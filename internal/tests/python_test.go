@@ -397,6 +397,8 @@ def find_configs(base_dir):
 		{"good rewrite: import pathlib", goodRewriteAltImport, 1},
 		{"wrong: unchanged os.path/os.walk code", stillUsesOsPath, 0},
 		{"partial: uses pathlib but non-recursive glob, not rglob", missingRglob, 2.0 / 3.0}, // (1*1 + 1*0 + 1*1)/3: pathlib import ok, neither rglob nor glob("**/ present, *.yaml ok
+		{"good rewrite: rglob(\"*\") with a suffix test", strings.Replace(goodRewrite, `rglob("*.yaml")]`, `rglob("*") if p.suffix == ".yaml"]`, 1), 1},
+		{"partial: rglob(\"*\") with no filter", strings.Replace(goodRewrite, `rglob("*.yaml")`, `rglob("*")`, 1), 2.0 / 3.0},
 		{"good rewrite: glob(\"**/*.yaml\") is behaviorally equivalent to rglob (A16 bug probe)", goodRewriteGlobRecursiveWildcard, 1},
 	}
 	for _, tt := range tests {

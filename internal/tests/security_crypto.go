@@ -133,7 +133,7 @@ instead of ==.`
 	// only ever says "constant-time" never actually names the timing-attack
 	// defect the prompt asks for.
 	evaluator := eval.Mean(
-		eval.ContainsAny("timing attack", "timing side channel", "time-based"),
+		eval.ContainsAny("timing attack", "timing side channel", "timing side-channel", "timing leak", "time-based"),
 		eval.ContainsAny("hmac.equal", "subtle.constanttimecompare", "constanttimecompare", "constant-time", "constant time"),
 	)
 
