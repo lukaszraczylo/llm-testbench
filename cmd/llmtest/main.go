@@ -14,6 +14,8 @@ import (
 	"syscall"
 	"time"
 
+	telemetry "github.com/lukaszraczylo/oss-telemetry"
+
 	"github.com/lukaszraczylo/llm-testbench/internal/config"
 	"github.com/lukaszraczylo/llm-testbench/internal/llm"
 	"github.com/lukaszraczylo/llm-testbench/internal/report"
@@ -34,6 +36,12 @@ func main() {
 	if len(os.Args) < 2 {
 		usage()
 		os.Exit(2)
+	}
+
+	switch os.Args[1] {
+	case "run", "list", "compare", "health":
+		telemetry.Send("llm-testbench", version)
+		defer telemetry.Wait(2 * time.Second)
 	}
 
 	var err error

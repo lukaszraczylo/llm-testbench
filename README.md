@@ -343,6 +343,12 @@ built-in evaluators cannot express, wrap a closure with
 match, a non-match, and an edge case (empty input, malformed JSON, and so
 on).
 
+## Telemetry
+
+The `run`, `list`, `compare` and `health` commands send one anonymous adoption ping: project name, version and timestamp. It has a 2-second timeout and cannot block the command. Source builds report `dev`, and the ping drops that version.
+
+To opt out, set `DO_NOT_TRACK=1`, `OSS_TELEMETRY_DISABLED=1` or `LLM_TESTBENCH_DISABLE_TELEMETRY=1`. See [oss-telemetry](https://github.com/lukaszraczylo/oss-telemetry#disabling-telemetry) for the wire format and source.
+
 ## Quality gates
 
 ```sh
